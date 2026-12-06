@@ -1,0 +1,76 @@
+openapi: 3.0.3
+info:
+  title: email-service
+  description: |
+    Simulated email delivery service (test stand). Accepts requests to
+    deliver a note by email and logs the delivery instead of sending real email.
+  version: 1.0.0
+servers:
+  - url: http://localhost:8081
+paths:
+  /emails:
+    post:
+      summary: Simulate sending a note by email
+      operationId: sendEmail
+      description: |
+        Logs "Delivering <note_details> to <to>" and returns 200.
+        The notes-service calls this on note creation, update, or explicit send.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/EmailRequest"
+      responses:
+        "200":
+          description: Delivery simulated
+        "400":
+          description: Invalid request body
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+  /healthz:
+    get:
+      summary: Health check
+      operationId: healthz
+      responses:
+        "200":
+          description: Service is healthy
+components:
+  schemas:
+    EmailRequest:
+      type: object
+      required: [event, note]
+      properties:
+        event:
+          type: string
+          description: Why the email is being sent
+          enum: [created, updated, send]
+          example: created
+        note:
+          $ref: "#/components/schemas/Note"
+        to:
+          type: string
+          format: email
+          description: Recipient; defaults to example@email.com when omitted
+          example: example@email.com
+    Note:
+      type: object
+      required: [id, title, content]
+      properties:
+        id:
+          type: string
+          example: "1"
+        title:
+          type: string
+          example: "Groceries"
+        content:
+          type: string
+          example: "Milk, bread, eggs"
+    Error:
+      type: object
+      properties:
+        error:
+          type: string
+          example: "invalid request body"

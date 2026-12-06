@@ -1,0 +1,11 @@
+FROM golang:1.27-alpine AS build
+WORKDIR /app
+COPY go.mod ./
+RUN go mod download
+COPY . .
+RUN CGO_ENABLED=0 go build -o /notes-service .
+
+FROM alpine:3.20
+COPY --from=build /notes-service /usr/local/bin/notes-service
+EXPOSE 8080
+ENTRYPOINT ["notes-service"]
