@@ -43,7 +43,7 @@ func (s *Server) Register(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	w.WriteHeader(http.StatusNotImplemented)
+	w.WriteHeader(http.StatusOK)
 }
 
 // Heartbeat implements POST /heartbeat.
@@ -54,6 +54,9 @@ func (s *Server) Heartbeat(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	// TODO: prolong the lease for req.Id.
-	w.WriteHeader(http.StatusNotImplemented)
+	err := s.leaseService.ProlongLease(req)
+	if err != nil {
+		http.Error(w, err.Error(), http.StatusInternalServerError)
+	}
+	w.WriteHeader(http.StatusOK)
 }
