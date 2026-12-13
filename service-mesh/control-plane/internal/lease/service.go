@@ -10,12 +10,13 @@ import (
 
 type LeaseService struct {
 	leaseRepository   LeaseRepository
-	worldStateService world.WorldStateService
+	worldStateService *world.WorldStateService
 }
 
-func NewLeaseService(leaseRepository LeaseRepository) *LeaseService {
+func NewLeaseService(leaseRepository LeaseRepository, wss *world.WorldStateService) *LeaseService {
 	return &LeaseService{
-		leaseRepository: leaseRepository,
+		leaseRepository:   leaseRepository,
+		worldStateService: wss,
 	}
 }
 
@@ -42,5 +43,5 @@ func (s *LeaseService) IssueFirstLease(request api.RegisterRequest) (*model.Leas
 }
 
 func (s *LeaseService) ProlongLease(request api.HeartbeatRequest) error {
-	return s.leaseRepository.updateLeaseTimestamp(request.Id, time.Now())
+	return s.leaseRepository.UpdateLeaseTimestamp(request.Id, time.Now())
 }

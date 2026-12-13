@@ -2,20 +2,19 @@
 package server
 
 import (
-	"control-plane/internal/lease"
 	"encoding/json"
 	"net/http"
 
 	"control-plane/internal/api"
+	"control-plane/internal/lease"
 )
 
 // Server implements api.ServerInterface.
 type Server struct {
-	leaseService lease.LeaseService
+	leaseService *lease.LeaseService
 }
 
-// New returns a Server with its dependencies wired up.
-func New(service lease.LeaseService) *Server {
+func NewServer(service *lease.LeaseService) *Server {
 	return &Server{
 		leaseService: service,
 	}

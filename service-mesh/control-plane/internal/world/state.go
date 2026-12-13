@@ -8,6 +8,7 @@ import (
 	"uuid"
 )
 
+// LeaseReader is subset of lease.LeaseRepository
 type LeaseReader interface {
 	GetLeaseById(id uuid.UUID) (model.Lease, error)
 	GetLeasesForService(serviceName string) ([]model.Lease, error)

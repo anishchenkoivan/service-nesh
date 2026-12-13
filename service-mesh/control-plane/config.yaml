@@ -1,0 +1,6 @@
+# Control plane static configuration.
+# The service name maps to the rules applied to that service.
+rules:
+  services: {}
+  # payments-service:
+  #   inbound-services: [email-service]

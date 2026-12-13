@@ -12,5 +12,5 @@ type LeaseRepository interface {
 	GetLeaseById(id uuid.UUID) (model.Lease, error)
 	GetLeasesForService(serviceName string) ([]model.Lease, error)
 	DeleteLeaseById(id uuid.UUID) error
-	updateLeaseTimestamp(id uuid.UUID, newTimestamp time.Time) error
+	UpdateLeaseTimestamp(id uuid.UUID, newTimestamp time.Time) error
 }
