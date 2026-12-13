@@ -21,7 +21,7 @@ func NewLeaseService(leaseRepository LeaseRepository, wss *world.WorldStateServi
 }
 
 func (s *LeaseService) IssueFirstLease(request api.RegisterRequest) (*model.Lease, error) {
-	lease := model.Lease{
+	lease := &model.Lease{
 		Id:            uuid.NewV4(),
 		Service:       request.Service,
 		ServicePath:   request.ServicePath,
@@ -39,7 +39,7 @@ func (s *LeaseService) IssueFirstLease(request api.RegisterRequest) (*model.Leas
 		return nil, err
 	}
 	// TODO: schedule cleanup
-	return &lease, err
+	return lease, err
 }
 
 func (s *LeaseService) ProlongLease(request api.HeartbeatRequest) error {

@@ -28,7 +28,7 @@ func NewWorldStateService(rulesRepository RulesRepository, leaseRepository Lease
 	}
 }
 
-func (wss *WorldStateService) AddServiceInstance(lease model.Lease) error {
+func (wss *WorldStateService) AddServiceInstance(lease *model.Lease) error {
 	// Send config to the new service
 	client := wss.getClient(lease.Id)
 	// TODO: call serviceRules once and pass to each function separately

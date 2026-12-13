@@ -1,19 +1,23 @@
 package main
 
 import (
+	"control-plane/internal/world"
+	"control-plane/internal/world/repository"
 	"log"
 	"net/http"
 
 	"control-plane/config"
 	"control-plane/internal/api"
 	"control-plane/internal/lease"
-	"control-plane/internal/lease/repository"
+	leaseRepositoryImpl "control-plane/internal/lease/repository"
 	"control-plane/internal/server"
 )
 
 func setup(applicationConfig *config.ApplicationConfig, controlPlaneConfig *config.ControlPlaneConfig) *server.Server {
-	leaseRepository := repository.NewInMemoryLeaseRepository()
-	leaseService := lease.NewLeaseService(leaseRepository)
+	rulesRepository := repository.NewStaticRulesRepositoryWithConfig(&controlPlaneConfig.Rules)
+	leaseRepository := leaseRepositoryImpl.NewInMemoryLeaseRepository()
+	worldStateService := world.NewWorldStateService(rulesRepository, leaseRepository)
+	leaseService := lease.NewLeaseService(leaseRepository, worldStateService)
 	return server.NewServer(leaseService)
 }
 
