@@ -27,11 +27,17 @@ type LeaseResponse struct {
 
 // RegisterRequest defines model for RegisterRequest.
 type RegisterRequest struct {
-	// Address Address, which sidecart uses to receive requests on
-	Address string `json:"address"`
+	// ManageAddress Address, which sidecart uses to receive control requests on
+	ManageAddress string `json:"manageAddress"`
 
 	// Service Service, controlled by the sidecart
 	Service string `json:"service"`
+
+	// ServicePath Address for the service inbound requests
+	ServicePath string `json:"servicePath"`
+
+	// ServicePort Port for service inbound requests
+	ServicePort string `json:"servicePort"`
 }
 
 // RegisterJSONRequestBody defines body for Register for application/json ContentType.

@@ -24,7 +24,7 @@ type OutboundServiceInstance struct {
 
 // SidecartConfig defines model for SidecartConfig.
 type SidecartConfig struct {
-	Outbound *[]OutboundService `json:"outbound,omitempty"`
+	Outbound []OutboundService `json:"outbound"`
 }
 
 // ConfigJSONRequestBody defines body for Config for application/json ContentType.

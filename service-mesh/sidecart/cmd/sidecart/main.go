@@ -2,25 +2,24 @@ package main
 
 import (
 	"log"
-	"os"
+	"net/http"
 
+	"sidecart/config"
 	"sidecart/internal/api"
+	"sidecart/internal/server"
 )
 
+func setup(applicationConfig *config.ApplicationConfig) *server.Server {
+	return server.NewServer()
+}
+
 func main() {
-	controlPlaneURL := os.Getenv("CONTROL_PLANE_URL")
-	if controlPlaneURL == "" {
-		controlPlaneURL = "http://localhost:8080"
+	applicationConfig := config.LoadConfig()
+	srv := setup(applicationConfig)
+	handler := api.Handler(srv)
+
+	log.Printf("sidecart listening on :%s", applicationConfig.Port)
+	if err := http.ListenAndServe(":"+applicationConfig.Port, handler); err != nil {
+		log.Fatal(err)
 	}
-
-	client, err := api.NewClientWithResponses(controlPlaneURL)
-	if err != nil {
-		log.Fatalf("creating control-plane client: %v", err)
-	}
-
-	// TODO: register the sidecart's service with the control plane, then
-	// proxy traffic between the service and its peers.
-	_ = client
-
-	log.Printf("sidecart ready, control plane: %s", controlPlaneURL)
 }

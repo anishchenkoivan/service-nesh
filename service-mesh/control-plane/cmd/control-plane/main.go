@@ -26,8 +26,8 @@ func main() {
 	srv := setup(applicationConfig, controlPlaneConfig)
 	handler := api.Handler(srv)
 
-	log.Println("control-plane listening on :8080")
-	if err := http.ListenAndServe(":8080", handler); err != nil {
+	log.Printf("control-plane listening on :%s", applicationConfig.Port)
+	if err := http.ListenAndServe(":"+applicationConfig.Port, handler); err != nil {
 		log.Fatal(err)
 	}
 }
