@@ -1,0 +1,54 @@
+openapi: 3.0.3
+info:
+  title: service-mesh-sidecart
+  description: Service Mesh Sidecart
+  version: 1.0.0
+paths:
+  /config:
+    post:
+      summary: Apply the new config
+      operationId: config
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SidecartConfig"
+      responses:
+        "200":
+          description: Config is applying
+
+components:
+  schemas:
+    OutboundServiceInstance:
+      type: object
+      required:
+        - path
+        - port
+      properties:
+        path:
+          type: string
+        port:
+          type: string
+    OutboundService:
+      type: object
+      required:
+        - serviceName
+        - instances
+      properties:
+        serviceName:
+          type: string
+        instances:
+          type: array
+          items:
+            $ref: "#/components/schemas/OutboundServiceInstance"
+
+    SidecartConfig:
+      type: object
+      required:
+        - outbound
+      properties:
+        outbound:
+          type: array
+          items:
+            $ref: "#/components/schemas/OutboundService"

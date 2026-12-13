@@ -1,0 +1,77 @@
+openapi: 3.0.3
+info:
+  title: service-mesh-control-plane
+  description: Service Mesh Control Plane
+  version: 1.0.0
+paths:
+  /register:
+    post:
+      summary: Register new service
+      operationId: register
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RegisterRequest"
+      responses:
+        "200":
+          description: Registration successful
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/LeaseResponse"
+  /heartbeat:
+    post:
+      summary: Prolong the lease
+      operationId: heartbeat
+      requestBody:
+        required: true
+        content:
+          applications/json:
+            schema:
+              $ref: "#/components/schemas/HeartbeatRequest"
+      responses:
+        "200":
+          description: Lease prolonged
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/LeaseResponse"
+
+components:
+  schemas:
+    RegisterRequest:
+      type: object
+      required:
+        - service
+        - manageAddress
+        - servicePath
+        - servicePort
+      properties:
+        service:
+          type: string
+          description: Service, controlled by the sidecart
+        manageAddress:
+          type: string
+          description: Address, which sidecart uses to receive control requests on
+        servicePath:
+          type: string
+          description: Address for the service inbound requests
+        servicePort:
+          type: string
+          description: Port for service inbound requests
+    HeartbeatRequest:
+      type: object
+      required:
+        - id
+      properties:
+        id:
+          type: string
+          format: uuid
+    LeaseResponse:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
