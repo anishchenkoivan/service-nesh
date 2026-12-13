@@ -4,21 +4,26 @@ import (
 	"context"
 	"control-plane/internal/api"
 	"control-plane/internal/control"
-	"control-plane/internal/lease"
 	"control-plane/internal/model"
 	"uuid"
 )
 
+type LeaseReader interface {
+	GetLeaseById(id uuid.UUID) (model.Lease, error)
+	GetLeasesForService(serviceName string) ([]model.Lease, error)
+}
+
 type WorldStateService struct {
 	rules           RulesRepository
-	leaseRepository lease.LeaseRepository
+	leaseRepository LeaseReader
 	clientsCache    map[uuid.UUID]*control.SidecartClient
 }
 
-func NewWorldStateService(rulesRepository RulesRepository, leaseRepository lease.LeaseRepository) *WorldStateService {
+func NewWorldStateService(rulesRepository RulesRepository, leaseRepository LeaseReader) *WorldStateService {
 	return &WorldStateService{
 		rules:           rulesRepository,
 		leaseRepository: leaseRepository,
+		clientsCache:    make(map[uuid.UUID]*control.SidecartClient),
 	}
 }
 
