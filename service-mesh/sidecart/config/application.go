@@ -3,17 +3,19 @@ package config
 import (
 	"fmt"
 	"os"
+	"time"
 )
 
 const (
-	DefaultPort            = "8080"
-	DefaultControlPlaneURL = "http://localhost:8080"
-	DefaultAppPort         = "8080"
-	DefaultInboundPort     = "8444"
-	DefaultOutboundPort    = "8443"
-	DefaultNginxBinary     = "nginx"
-	DefaultNginxPrefix     = "/etc/nginx"
-	DefaultNginxConfPath   = "/etc/nginx/nginx.conf"
+	DefaultPort              = "8080"
+	DefaultControlPlaneURL   = "http://localhost:8080"
+	DefaultAppPort           = "8080"
+	DefaultInboundPort       = "8444"
+	DefaultOutboundPort      = "8443"
+	DefaultNginxBinary       = "nginx"
+	DefaultNginxPrefix       = "/etc/nginx"
+	DefaultNginxConfPath     = "/etc/nginx/nginx.conf"
+	DefaultHeartbeatInterval = 5 * time.Second
 )
 
 type ApplicationConfig struct {
@@ -33,18 +35,33 @@ type ApplicationConfig struct {
 	NginxPrefix string
 	// NginxConfPath is the managed nginx config file (NGINX_CONF_PATH).
 	NginxConfPath string
+	// ServiceName is the service this sidecart fronts (SERVICE_NAME).
+	ServiceName string
+	// ManageAddress is the address the control plane uses to push config (MANAGE_ADDRESS).
+	ManageAddress string
+	// ServicePath is the address of the service for inbound mesh traffic (SERVICE_PATH).
+	ServicePath string
+	// ServicePort is the sidecart inbound listener port (SERVICE_PORT).
+	ServicePort string
+	// HeartbeatInterval is the lease heartbeat period (HEARTBEAT_INTERVAL).
+	HeartbeatInterval time.Duration
 }
 
 func LoadApplicationConfig() (*ApplicationConfig, error) {
 	cfg := &ApplicationConfig{
-		Port:            envString("PORT", DefaultPort),
-		ControlPlaneURL: envString("CONTROL_PLANE_URL", DefaultControlPlaneURL),
-		AppPort:         envString("APP_PORT", DefaultAppPort),
-		InboundPort:     envString("INBOUND_PORT", DefaultInboundPort),
-		OutboundPort:    envString("OUTBOUND_PORT", DefaultOutboundPort),
-		NginxBinary:     envString("NGINX_BINARY", DefaultNginxBinary),
-		NginxPrefix:     envString("NGINX_PREFIX", DefaultNginxPrefix),
-		NginxConfPath:   envString("NGINX_CONF_PATH", DefaultNginxConfPath),
+		Port:              envString("PORT", DefaultPort),
+		ControlPlaneURL:   envString("CONTROL_PLANE_URL", DefaultControlPlaneURL),
+		AppPort:           envString("APP_PORT", DefaultAppPort),
+		InboundPort:       envString("INBOUND_PORT", DefaultInboundPort),
+		OutboundPort:      envString("OUTBOUND_PORT", DefaultOutboundPort),
+		NginxBinary:       envString("NGINX_BINARY", DefaultNginxBinary),
+		NginxPrefix:       envString("NGINX_PREFIX", DefaultNginxPrefix),
+		NginxConfPath:     envString("NGINX_CONF_PATH", DefaultNginxConfPath),
+		ServiceName:       envString("SERVICE_NAME", ""),
+		ManageAddress:     envString("MANAGE_ADDRESS", ""),
+		ServicePath:       envString("SERVICE_PATH", ""),
+		ServicePort:       envString("SERVICE_PORT", ""),
+		HeartbeatInterval: envDuration("HEARTBEAT_INTERVAL", DefaultHeartbeatInterval),
 	}
 
 	if err := cfg.Validate(); err != nil {
@@ -79,6 +96,21 @@ func (a *ApplicationConfig) Validate() error {
 	if a.NginxConfPath == "" {
 		return fmt.Errorf("nginx conf path is empty")
 	}
+	if a.ServiceName == "" {
+		return fmt.Errorf("service name is empty")
+	}
+	if a.ManageAddress == "" {
+		return fmt.Errorf("manage address is empty")
+	}
+	if a.ServicePath == "" {
+		return fmt.Errorf("service path is empty")
+	}
+	if a.ServicePort == "" {
+		return fmt.Errorf("service port is empty")
+	}
+	if a.HeartbeatInterval <= 0 {
+		return fmt.Errorf("heartbeat interval must be positive")
+	}
 	return nil
 }
 
@@ -87,4 +119,16 @@ func envString(key, fallback string) string {
 		return value
 	}
 	return fallback
+}
+
+func envDuration(key string, fallback time.Duration) time.Duration {
+	value, ok := os.LookupEnv(key)
+	if !ok || value == "" {
+		return fallback
+	}
+	parsed, err := time.ParseDuration(value)
+	if err != nil {
+		return fallback
+	}
+	return parsed
 }

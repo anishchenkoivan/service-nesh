@@ -1,0 +1,7 @@
+# Control plane static configuration.
+# The service name maps to the rules applied to that service:
+# inbound-services lists the services allowed to call it.
+rules:
+  services:
+    email-service:
+      inbound-services: [notes-service]

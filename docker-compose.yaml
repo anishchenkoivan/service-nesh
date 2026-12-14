@@ -1,19 +1,103 @@
 services:
-  notes-service:
+  control-plane:
+    build:
+      context: ./service-mesh/control-plane
+      dockerfile: ../../notes-control-plane/dockerfile
+    container_name: control-plane
+    ports:
+      - "9000:9000"
+    env_file: ./notes-control-plane/.env
+    volumes:
+      - ./notes-control-plane/config.yaml:/app/config.yaml
+
+  notes-service-1:
     build: ./notes-service
-    container_name: notes-service
+    container_name: notes-service-1
     ports:
       - "8080:8080"
-    environment:
-      NOTES_PORT: "8080"
-      EMAIL_SERVICE_URL: http://email-service:8081
+    env_file: ./notes-service/.env
     depends_on:
-      - email-service
+      - control-plane
 
-  email-service:
+  notes-service-1-sidecar:
+    build: ./service-mesh/sidecart
+    container_name: notes-service-1-sidecar
+    network_mode: service:notes-service-1
+    env_file:
+      - ./service-mesh/sidecart/.env
+      - ./notes-service/.env
+    environment:
+      MANAGE_ADDRESS: notes-service-1:9100
+      SERVICE_PATH: http://notes-service-1
+    depends_on:
+      - notes-service-1
+      - control-plane
+
+  notes-service-2:
+    build: ./notes-service
+    container_name: notes-service-2
+    ports:
+      - "8082:8080"
+    env_file: ./notes-service/.env
+    depends_on:
+      - control-plane
+
+  notes-service-2-sidecar:
+    build: ./service-mesh/sidecart
+    container_name: notes-service-2-sidecar
+    network_mode: service:notes-service-2
+    env_file:
+      - ./service-mesh/sidecart/.env
+      - ./notes-service/.env
+    environment:
+      MANAGE_ADDRESS: notes-service-2:9100
+      SERVICE_PATH: http://notes-service-2
+    depends_on:
+      - notes-service-2
+      - control-plane
+
+  email-service-1:
     build: ./email-service
-    container_name: email-service
+    container_name: email-service-1
     ports:
       - "8081:8081"
+    env_file: ./email-service/.env
+    depends_on:
+      - control-plane
+
+  email-service-1-sidecar:
+    build: ./service-mesh/sidecart
+    container_name: email-service-1-sidecar
+    network_mode: service:email-service-1
+    env_file:
+      - ./service-mesh/sidecart/.env
+      - ./email-service/.env
     environment:
-      EMAIL_PORT: "8081"
+      MANAGE_ADDRESS: email-service-1:9100
+      SERVICE_PATH: http://email-service-1
+    depends_on:
+      - email-service-1
+      - control-plane
+
+  email-service-2:
+    build: ./email-service
+    container_name: email-service-2
+    ports:
+      - "8083:8081"
+    env_file: ./email-service/.env
+    depends_on:
+      - control-plane
+
+  email-service-2-sidecar:
+    build: ./service-mesh/sidecart
+    container_name: email-service-2-sidecar
+    network_mode: service:email-service-2
+    env_file:
+      - ./service-mesh/sidecart/.env
+      - ./email-service/.env
+    environment:
+      MANAGE_ADDRESS: email-service-2:9100
+      SERVICE_PATH: http://email-service-2
+    depends_on:
+      - email-service-2
+      - control-plane

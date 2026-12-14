@@ -1,10 +1,13 @@
 package main
 
 import (
+	"context"
 	"log"
+	"net"
 	"net/http"
 
 	"sidecart/config"
+	"sidecart/internal/agent"
 	"sidecart/internal/api"
 	"sidecart/internal/proxy"
 	"sidecart/internal/server"
@@ -19,8 +22,19 @@ func main() {
 	srv := setup(applicationConfig)
 	handler := api.Handler(srv)
 
+	ln, err := net.Listen("tcp", ":"+applicationConfig.Port)
+	if err != nil {
+		log.Fatal(err)
+	}
+
+	ag, err := agent.NewAgent(applicationConfig)
+	if err != nil {
+		log.Fatal(err)
+	}
+	go ag.Run(context.Background())
+
 	log.Printf("sidecart listening on :%s", applicationConfig.Port)
-	if err := http.ListenAndServe(":"+applicationConfig.Port, handler); err != nil {
+	if err := http.Serve(ln, handler); err != nil {
 		log.Fatal(err)
 	}
 }
