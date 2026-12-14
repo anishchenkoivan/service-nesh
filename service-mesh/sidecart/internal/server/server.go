@@ -6,13 +6,16 @@ import (
 	"net/http"
 
 	"sidecart/internal/api"
+	"sidecart/internal/proxy"
 )
 
 // Server implements api.ServerInterface.
-type Server struct{}
+type Server struct {
+	nginxManager *proxy.NginxManagerService
+}
 
-func NewServer() *Server {
-	return &Server{}
+func NewServer(nginxManager *proxy.NginxManagerService) *Server {
+	return &Server{nginxManager: nginxManager}
 }
 
 // Config implements POST /config.
@@ -23,7 +26,10 @@ func (s *Server) Config(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	// TODO: apply the outbound config and reconfigure proxying.
+	if err := s.nginxManager.ApplyConfig(req); err != nil {
+		http.Error(w, "apply config: "+err.Error(), http.StatusInternalServerError)
+		return
+	}
 
 	w.WriteHeader(http.StatusOK)
 }

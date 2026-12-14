@@ -6,11 +6,12 @@ import (
 
 	"sidecart/config"
 	"sidecart/internal/api"
+	"sidecart/internal/proxy"
 	"sidecart/internal/server"
 )
 
 func setup(applicationConfig *config.ApplicationConfig) *server.Server {
-	return server.NewServer()
+	return server.NewServer(proxy.NewNginxManagerService(applicationConfig))
 }
 
 func main() {
